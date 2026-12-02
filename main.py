@@ -1,16 +1,8 @@
-import re
 import time
 
 from modules import voice_input, voice_output, reminder_manager, registry
+from modules.assistant import handle
 from modules.commands import register_all
-
-
-def _normalize(command: str) -> str:
-    command = command.lower().strip()
-    command = re.sub(r"[.!?;,]+$", "", command)
-    command = re.sub(r"^[.!?;,]+", "", command)
-    command = re.sub(r"[^0-9a-z+\-*/%.: ]", " ", command)
-    return re.sub(r"\s+", " ", command).strip()
 
 
 def main():
@@ -29,14 +21,10 @@ def main():
         if not command:
             time.sleep(0.5)
             continue
-        command = _normalize(command)
 
-        result = registry.dispatch(command)
+        result = handle(command)
         if result == registry.EXIT:
             break
-        if result == registry.NOT_HANDLED:
-            voice_output.speak("Sorry, I did not understand that command.")
-            print("Sorry, I did not understand that command.")
         time.sleep(0.5)
 
 

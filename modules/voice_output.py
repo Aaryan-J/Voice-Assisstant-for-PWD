@@ -3,10 +3,12 @@ import numpy as np
 import sounddevice as sd
 from piper import PiperVoice
 from .utils import get_voice_path
+from . import events
 
 _voice = None
 _sample_rate = 22050
 _voice_error = False
+
 
 def _get_voice() -> PiperVoice | None:
     global _voice, _sample_rate, _voice_error
@@ -29,14 +31,23 @@ def _get_voice() -> PiperVoice | None:
         return None
     return _voice
 
+
 def speak(text: str) -> None:
     if not text:
         return
+
+    events.emit("assistant_text", text=text)
+
     voice = _get_voice()
     if voice is None:
         return
-    chunks = list(voice.synthesize(text))
-    audio_bytes = b"".join(c.audio_int16_bytes for c in chunks)
-    audio_np = np.frombuffer(audio_bytes, dtype=np.int16)
-    sd.play(audio_np, samplerate=_sample_rate)
-    sd.wait()
+
+    events.emit("status", state="speaking")
+    try:
+        chunks = list(voice.synthesize(text))
+        audio_bytes = b"".join(c.audio_int16_bytes for c in chunks)
+        audio_np = np.frombuffer(audio_bytes, dtype=np.int16)
+        sd.play(audio_np, samplerate=_sample_rate)
+        sd.wait()
+    finally:
+        events.emit("status", state="idle")

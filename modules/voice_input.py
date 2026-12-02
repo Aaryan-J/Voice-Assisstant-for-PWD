@@ -3,6 +3,8 @@ import numpy as np
 import sounddevice as sd
 from faster_whisper import WhisperModel
 
+from . import events
+
 SAMPLE_RATE = 16000
 BLOCK_SIZE = 4000
 TIMEOUT = 5.0
@@ -12,6 +14,7 @@ SILENCE_TAIL = 1.2
 
 _model = None
 _model_error = False
+
 
 def _get_model() -> WhisperModel | None:
     global _model, _model_error
@@ -28,9 +31,17 @@ def _get_model() -> WhisperModel | None:
         return None
     return _model
 
+
+def _idle() -> None:
+    events.emit("status", state="idle")
+
+
 def listen() -> str:
+    events.emit("status", state="listening")
+
     model = _get_model()
     if model is None:
+        _idle()
         return ""
 
     try:
@@ -42,6 +53,7 @@ def listen() -> str:
         )
     except Exception as e:
         print(f"Error: No microphone detected ({e}).")
+        _idle()
         return ""
 
     start_time = time.time()
@@ -71,6 +83,7 @@ def listen() -> str:
             else:
                 if (now - start_time) > TIMEOUT:
                     print("No speech detected.")
+                    _idle()
                     return ""
 
     audio = np.concatenate(audio_frames).astype(np.float32)
@@ -79,7 +92,10 @@ def listen() -> str:
 
     if text:
         print(f"You said: {text}")
+        events.emit("user_text", text=text)
+        _idle()
         return text
 
     print("Sorry, I did not understand that.")
+    _idle()
     return ""

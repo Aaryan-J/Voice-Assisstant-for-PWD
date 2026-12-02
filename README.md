@@ -10,7 +10,8 @@ An offline, terminal-based voice assistant designed for privacy, accessibility, 
 - **Time & Date Queries**: Ask "what time is it", "what's the date", or "what day is it".
 - **Offline Calculator**: Ask "what is 42 times 7" — understands spoken numbers and word operators.
 - **Modular Command Registry**: Each feature is a self-contained handler, making it easy to add new commands.
-- **Terminal-Based Interaction**: Lightweight, low-resource interface suitable for all systems.
+- **Desktop UI**: Clean, accessible Tkinter interface with push-to-talk, auto-listen, typed commands, and notes/reminders panels. Fully offline, no extra dependencies.
+- **Terminal Interaction**: Still available as a lightweight, low-resource alternative.
 
 ## Tech Stack
 | Component | Library | Notes |
@@ -38,7 +39,15 @@ python3 -m venv venv
 ## How to Run
 The dependencies live in the project `venv/`, so plain `python main.py` (system Python) will fail with `ModuleNotFoundError`. Use one of these instead:
 
-**Option A — `run.py` (recommended, works anywhere):**
+**Desktop UI (recommended):**
+```bash
+python run.py --ui
+```
+Or, with the venv activated: `python ui.py`
+
+> Tkinter ships with Python on Windows/macOS. On Linux you may need the OS package first, e.g. `sudo apt install python3-tk`.
+
+**Terminal interface — `run.py` (works anywhere):**
 ```bash
 python run.py
 ```
@@ -47,7 +56,8 @@ This detects the `venv/` and re-execs into it automatically, regardless of which
 **Option B — activate the venv first:**
 ```bash
 source venv/bin/activate
-python main.py
+python main.py        # terminal
+python ui.py          # desktop UI
 ```
 
 **In Zed / VS Code:** editors that auto-detect `venv/` (Zed does by default) will activate it in their integrated terminal, so `python main.py` works there directly after a fresh editor restart.
@@ -55,7 +65,9 @@ python main.py
 > The `tiny.en` Whisper model (~75 MB) will auto-download to the Hugging Face cache on first run. After that, everything works fully offline.
 
 ## Usage
-- Start the program and speak commands into your microphone.
+- Launch the desktop UI with `python run.py --ui`, then either click the mic (or press Space) to talk, enable **Auto-listen** for a continuous session, or type a command and press Enter.
+- Manage notes and reminders from the side panels; reminders also pop up as a notification and can be deleted there.
+- Start the terminal version with `python run.py` and speak commands into your microphone.
 - Example commands:
   - "Make a note: buy groceries tomorrow"
   - "Read my notes"
